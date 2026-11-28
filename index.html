@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SUPER SATYA — Business Suite</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div id="setupScreen" class="setup hidden">
+  <div class="setup-card">
+    <h1>⭐ SUPER SATYA</h1>
+    <p class="muted">Business Suite — setup abhi baaki hai. Data save karne ke liye Supabase connect karna hoga.</p>
+    <ol>
+      <li>Supabase par free project banao (supabase.com).</li>
+      <li>SQL Editor me <b>supabase-setup.sql</b> file run karo.</li>
+      <li>Project Settings → API se <b>Project URL</b> aur <b>anon public key</b> copy karke <b>app.js</b> ke upar <b>SUPABASE_URL</b> aur <b>SUPABASE_ANON_KEY</b> me paste karo, phir site dobara publish karo.</li>
+    </ol>
+    <p class="muted small">Tab tak app khaali dikhega — koi demo data nahi hai. Setup ke baad jo bhi add karoge, sab save hoga.</p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+<header>
+  <div class="brand"><span class="logo">⭐</span><div><b id="bizName">SUPER SATYA</b><small>Business Suite</small></div></div>
+  <button class="icon-btn" id="bellBtn" title="Notifications">🔔 <span id="bellCount" class="badge hidden">0</span></button>
+</header>
+
+<nav id="navChips" class="chips">
+  <button data-sec="dashboard" class="active">📊 Dashboard</button>
+  <button data-sec="orders">🛒 Orders</button>
+  <button data-sec="crm">👥 Customers</button>
+  <button data-sec="inbox">💬 Inbox</button>
+  <button data-sec="social">📱 Social</button>
+  <button data-sec="planner">🗓️ Planner</button>
+  <button data-sec="automation">🤖 Automation</button>
+  <button data-sec="comments">💭 Comments</button>
+  <button data-sec="ads">📣 Ads</button>
+  <button data-sec="marketing">🎯 Marketing</button>
+  <button data-sec="leads">🧲 Leads</button>
+  <button data-sec="insights">📈 Insights</button>
+  <button data-sec="reports">📑 Reports</button>
+  <button data-sec="team">👨‍👩‍👧 Team</button>
+  <button data-sec="ai">✨ AI Assistant</button>
+  <button data-sec="accounts">🔗 Accounts</button>
+  <button data-sec="notifications">🔔 Notifications</button>
+  <button data-sec="settings">⚙️ Settings</button>
+</nav>
+
+<main>
+<!-- ============ DASHBOARD ============ -->
+<section id="sec-dashboard" class="sec active">
+  <h2>Dashboard</h2>
+  <p class="muted">Poora business ek screen par.</p>
+  <div class="cards">
+    <div class="card"><small>Total Revenue</small><b id="dRevenue">₹0</b></div>
+    <div class="card"><small>Total Sales</small><b id="dSales">0</b></div>
+    <div class="card"><small>New Customers</small><b id="dNewCust">0</b><small class="muted">is mahine</small></div>
+    <div class="card"><small>Pending Orders</small><b id="dPending">0</b></div>
+    <div class="card"><small>Unread Messages</small><b id="dUnread">0</b></div>
+    <div class="card"><small>Active Campaigns</small><b id="dActiveCamp">0</b></div>
+    <div class="card"><small>Automation ON</small><b id="dAutoOn">0</b></div>
+    <div class="card"><small>Leads (New)</small><b id="dLeads">0</b></div>
+  </div>
+  <h3>14-din Performance (Revenue ₹)</h3>
+  <canvas id="chart14" width="340" height="150"></canvas>
+  <div id="chart14Empty" class="muted small">Abhi koi order nahi — pehla order add karte hi chart banega.</div>
+  <h3>Recent Activity</h3>
+  <ul id="activityList" class="list"></ul>
+  <p id="activityEmpty" class="muted small">Abhi koi activity nahi.</p>
+</section>
+
+<!-- ============ ORDERS ============ -->
+<section id="sec-orders" class="sec">
+  <h2>Orders &amp; Sales</h2>
+  <form id="orderForm" class="form">
+    <input id="oCustomer" placeholder="Customer ka naam *" required>
+    <input id="oProduct" placeholder="Product (jaise: Saree, Kurti) *" required>
+    <input id="oAmount" type="number" min="0" step="1" placeholder="Amount ₹ *" required>
+    <select id="oChannel"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="walkin">Walk-in / Shop</option><option value="website">Website</option></select>
+    <select id="oStatus"><option value="placed">Placed</option><option value="paid">Paid</option><option value="shipped">Shipped</option><option value="delivered">Delivered</option></select>
+    <select id="oPayment"><option value="pending">Payment: Pending</option><option value="paid">Payment: Paid</option></select>
+    <button type="submit">➕ Order Add Karo</button>
+  </form>
+  <div class="row"><b>Channel-wise:</b><span id="orderChannels" class="muted"></span></div>
+  <ul id="orderList" class="list"></ul>
+  <p id="orderEmpty" class="muted small">Abhi koi order nahi hai.</p>
+</section>
+
+<!-- ============ CRM ============ -->
+<section id="sec-crm" class="sec">
+  <h2>Customers (CRM)</h2>
+  <form id="custForm" class="form">
+    <input id="cName" placeholder="Customer ka naam *" required>
+    <input id="cPhone" placeholder="Phone / WhatsApp number">
+    <select id="cChannel"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="email">Email</option><option value="walkin">Walk-in</option></select>
+    <input id="cSource" placeholder="Source (jaise: Reel, Ad, Friend)">
+    <input id="cNotes" placeholder="Notes">
+    <button type="submit">➕ Customer Add Karo</button>
+  </form>
+  <ul id="custList" class="list"></ul>
+  <p id="custEmpty" class="muted small">Abhi koi customer nahi hai.</p>
+</section>
+
+<!-- ============ INBOX ============ -->
+<section id="sec-inbox" class="sec">
+  <h2>Unified Inbox</h2>
+  <p class="note">⚠️ Ye inbox app ke andar ke messages dikhata hai. Asal WhatsApp / Instagram / Facebook se live sync ke liye Meta connection chahiye — app khud se tumhare real accounts ke messages nahi padh sakta.</p>
+  <form id="msgForm" class="form">
+    <select id="mChannel"><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option><option value="email">Email</option></select>
+    <input id="mSender" placeholder="Sender ka naam / number *" required>
+    <input id="mText" placeholder="Message likho *" required>
+    <button type="submit">➕ Message Log Karo</button>
+  </form>
+  <form id="replyForm" class="form">
+    <input id="rTo" placeholder="Kisko reply? (naam/number) *" required>
+    <input id="rText" placeholder="Reply likho *" required>
+    <button type="submit">↩️ Reply Save Karo</button>
+  </form>
+  <p class="note small">Reply yahan save hota hai (record ke liye). Asal me bhejne ke liye usi app (WhatsApp/Instagram) me jaakar bhejo.</p>
+  <ul id="msgList" class="list"></ul>
+  <p id="msgEmpty" class="muted small">Inbox khaali hai — koi message nahi.</p>
+</section>
+
+<!-- ============ SOCIAL ============ -->
+<section id="sec-social" class="sec">
+  <h2>Social Media</h2>
+  <p class="note">⚠️ Asal Facebook / Instagram par post karne ke liye Meta connection chahiye. Yahan banaye gaye post plan/draft ke roop me save hote hain — publish karne ke liye us platform par jaakar post karo.</p>
+  <form id="postForm" class="form">
+    <select id="pPlatform"><option value="instagram">Instagram</option><option value="facebook">Facebook</option></select>
+    <select id="pKind"><option value="post">Post</option><option value="reel">Reel</option><option value="story">Story</option></select>
+    <input id="pCaption" placeholder="Caption likho *" required>
+    <input id="pHashtags" placeholder="Hashtags (jaise: #fashion #saree)">
+    <input id="pLocation" placeholder="Location">
+    <input id="pMedia" placeholder="Photo/Video link (optional)">
+    <select id="pStatus"><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published (app me mark)</option></select>
+    <input id="pWhen" type="datetime-local">
+    <button type="submit">➕ Post Save Karo</button>
+  </form>
+  <h3>Performance update karo</h3>
+  <form id="perfForm" class="form">
+    <select id="pfPost"></select>
+    <input id="pfLikes" type="number" min="0" placeholder="Likes">
+    <input id="pfReach" type="number" min="0" placeholder="Reach">
+    <input id="pfShares" type="number" min="0" placeholder="Shares">
+    <button type="submit">📈 Performance Save Karo</button>
+  </form>
+  <ul id="postList" class="list"></ul>
+  <p id="postEmpty" class="muted small">Abhi koi post nahi hai.</p>
+</section>
+
+<!-- ============ PLANNER ============ -->
+<section id="sec-planner" class="sec">
+  <h2>Business Planner</h2>
+  <p class="muted">Posts, campaigns aur tasks — ek agenda me.</p>
+  <h3>📅 Aane wale Scheduled Posts</h3>
+  <ul id="plannerPosts" class="list"></ul>
+  <p id="plannerPostsEmpty" class="muted small">Koi scheduled post nahi.</p>
+  <h3>🎯 Active / Aane wali Campaigns</h3>
+  <ul id="plannerCamps" class="list"></ul>
+  <p id="plannerCampsEmpty" class="muted small">Koi campaign nahi.</p>
+  <h3>✅ Tasks (due date ke hisaab se)</h3>
+  <ul id="plannerTasks" class="list"></ul>
+  <p id="plannerTasksEmpty" class="muted small">Koi task nahi.</p>
+</section>
+
+<!-- ============ AUTOMATION ============ -->
+<section id="sec-automation" class="sec">
+  <h2>Automation Engine</h2>
+  <p class="muted">Rule-based automation — customer message aaye to configured reply apne aap. Ye intelligent AI chatbot nahi hai; advanced AI conversations aur complex workflows ke liye alag tools chahiye.</p>
+  <p class="note">⚠️ Real auto-send Facebook / Instagram par karne ke liye Meta ka official connection chahiye. Yahan rules app ke apne saved inbox data par chalte hain — app khud se tumhare real accounts par message nahi bhej sakta.</p>
+  <h3>Automation kaise kaam karta hai</h3>
+  <ol class="flow">
+    <li>Customer message bhejta hai.</li>
+    <li>Message app ke inbox/rules tak aata hai.</li>
+    <li>Automation configured rules check karta hai.</li>
+    <li>Agar koi rule match kare, to configured response bhejta hai.</li>
+    <li>Customer ko response milta hai.</li>
+    <li>Aur help chahiye to human (tum/team) conversation aage badhata hai.</li>
+  </ol>
+
+  <h3>1. Instant Reply</h3>
+  <p class="muted small">Customer pehli baar message kare to apne aap welcome + instant reply.</p>
+  <form id="irForm" class="form">
+    <input id="irText" placeholder="Instant reply (jaise: Hello! Welcome to our business. How can we help you today?) *" required>
+    <select id="irChannel"><option value="all">Sabhi channels</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option><option value="facebook">Facebook</option></select>
+    <button type="submit">💾 Instant Reply Save Karo</button>
+  </form>
+
+  <h3>2. Away Message</h3>
+  <p class="muted small">Business unavailable ho to customer ko apne aap bataye — kab reply milega.</p>
+  <form id="awayForm" class="form">
+    <input id="awText" placeholder="Away message (jaise: Thank you for contacting us. We are currently unavailable. We will reply during business hours.) *" required>
+    <input id="awHours" placeholder="Business hours (jaise: 9 AM – 8 PM)">
+    <label class="check"><input type="checkbox" id="awActive"> Abhi business unavailable hai (Away ON)</label>
+    <button type="submit">💾 Away Message Save Karo</button>
+  </form>
+
+  <h3>3. Frequently Asked Questions (FAQs)</h3>
+  <p class="muted small">Customer sawal chune, automatic jawab mile. Baar-baar wahi jawab likhne ki zaroorat nahi.</p>
+  <form id="faqForm" class="form">
+    <input id="fqQ" placeholder="Sawal (jaise: What are your business hours?) *" required>
+    <input id="fqA" placeholder="Jawab (jaise: We are available from 9 AM to 8 PM.) *" required>
+    <button type="submit">➕ FAQ Add Karo</button>
+  </form>
+
+  <h3>4. Follow-up Messages</h3>
+  <p class="muted small">Customer product puche aur baat aage na badhaye to follow-up reminder.</p>
+  <form id="fuForm" class="form">
+    <input id="fuTrigger" placeholder="Kab? (jaise: customer ne product pucha, 1 din se reply nahi) *" required>
+    <input id="fuMsg" placeholder="Follow-up message (jaise: Hello! Are you still interested in this product?) *" required>
+    <input id="fuDelay" type="number" min="0" placeholder="Delay (minutes, jaise: 1440 = 1 din)">
+    <button type="submit">➕ Follow-up Rule Add Karo</button>
+  </form>
+  <ul id="fuList" class="list"></ul>
+  <p id="fuEmpty" class="muted small">Abhi koi follow-up rule nahi.</p>
+
+  <h3>5. Trigger → Condition → Action Rules</h3>
+  <form id="autoForm" class="form">
+    <input id="aName" placeholder="Rule ka naam (jaise: New order reply) *" required>
+    <input id="aTrigger" placeholder="Trigger (jaise: New message aaye) *" required>
+    <input id="aCondition" placeholder="Condition (jaise: message me 'price' ho)">
+    <input id="aAction" placeholder="Action (jaise: Price list bhejo) *" required>
+    <button type="submit">➕ Rule Add Karo</button>
+  </form>
+  <ul id="autoList" class="list"></ul>
+  <p id="autoEmpty" class="muted small">Abhi koi automation rule nahi.</p>
+
+  <h3>6. Keyword / Saved Replies</h3>
+  <form id="kwForm" class="form">
+    <input id="kwTrigger" placeholder="Keyword (jaise: price, order, location) *" required>
+    <input id="kwReply" placeholder="Reply text *" required>
+    <button type="submit">➕ Keyword Reply Save Karo</button>
+  </form>
+
+  <h3>Automation Management — sab kuch ek jagah</h3>
+  <p class="muted small">Neeche sabhi Instant Replies, Away Messages, FAQs aur Keyword Replies hain — ON/OFF karo, edit karo ya delete karo.</p>
+  <ul id="arList" class="list"></ul>
+  <p id="arEmpty" class="muted small">Abhi koi auto reply nahi.</p>
+
+  <h3>🧪 Automation Test Karo</h3>
+  <p class="muted small">Test message likho — app batayega kaunsa rule match karega aur kya reply jayega. (Sirf test hai, asal me kuch bhejta nahi.)</p>
+  <form id="testForm" class="form">
+    <input id="testMsg" placeholder="Test customer message (jaise: Hello / price kya hai? / business hours?) *" required>
+    <button type="submit">▶️ Test Karo</button>
+  </form>
+  <div id="testResult" class="answer hidden"></div>
+</section>
+
+<!-- ============ COMMENTS ============ -->
+<section id="sec-comments" class="sec">
+  <h2>Comments &amp; Moderation</h2>
+  <form id="commentForm" class="form">
+    <select id="cmPlatform"><option value="instagram">Instagram</option><option value="facebook">Facebook</option></select>
+    <input id="cmPost" placeholder="Kis post par? (post ka naam/link)">
+    <input id="cmAuthor" placeholder="Comment karne wala *" required>
+    <input id="cmText" placeholder="Comment *" required>
+    <button type="submit">➕ Comment Log Karo</button>
+  </form>
+  <ul id="commentList" class="list"></ul>
+  <p id="commentEmpty" class="muted small">Abhi koi comment nahi.</p>
+</section>
+
+<!-- ============ ADS ============ -->
+<section id="sec-ads" class="sec">
+  <h2>Advertising Management</h2>
+  <p class="note">⚠️ Asal Facebook / Instagram ads chalane ke liye Meta Ads account connection chahiye. Yahan campaigns plan aur track karte ho — budget, audience aur results ka record.</p>
+  <form id="campForm" class="form">
+    <input id="cpName" placeholder="Campaign ka naam *" required>
+    <select id="cpKind"><option value="ad">Ad Campaign</option><option value="marketing">Marketing Campaign</option></select>
+    <select id="cpPlatform"><option value="facebook">Facebook</option><option value="instagram">Instagram</option><option value="whatsapp">WhatsApp</option></select>
+    <input id="cpObjective" placeholder="Objective (jaise: Sales, Reach, Leads)">
+    <input id="cpAudience" placeholder="Audience (jaise: Women 18-35, Delhi)">
+    <input id="cpBudget" type="number" min="0" placeholder="Budget ₹">
+    <input id="cpStart" type="date">
+    <input id="cpEnd" type="date">
+    <select id="cpStatus"><option value="draft">Draft</option><option value="active">Active</option><option value="paused">Paused</option><option value="ended">Ended</option></select>
+    <button type="submit">➕ Campaign Banao</button>
+  </form>
+  <h3>Results update karo</h3>
+  <form id="campResForm" class="form">
+    <select id="crCamp"></select>
+    <input id="crSpend" type="number" min="0" placeholder="Spend ₹">
+    <input id="crReach" type="number" min="0" placeholder="Reach">
+    <input id="crConv" type="number" min="0" placeholder="Conversions">
+    <button type="submit">📊 Results Save Karo</button>
+  </form>
+  <ul id="campList" class="list"></ul>
+  <p id="campEmpty" class="muted small">Abhi koi campaign nahi.</p>
+</section>
+
+<!-- ============ MARKETING ============ -->
+<section id="sec-marketing" class="sec">
+  <h2>Marketing Management</h2>
+  <p class="muted">Marketing campaigns wahi hain jo Ads section me banate ho — yahan unka summary aur segments dikhte hain.</p>
+  <div class="cards">
+    <div class="card"><small>Total Campaigns</small><b id="mkTotal">0</b></div>
+    <div class="card"><small>Active</small><b id="mkActive">0</b></div>
+    <div class="card"><small>Total Budget ₹</small><b id="mkBudget">₹0</b></div>
+    <div class="card"><small>Total Spend ₹</small><b id="mkSpend">₹0</b></div>
+    <div class="card"><small>Total Reach</small><b id="mkReach">0</b></div>
+    <div class="card"><small>Conversions</small><b id="mkConv">0</b></div>
+  </div>
+  <h3>Customer Segments (channel ke hisaab se)</h3>
+  <ul id="mkSegments" class="list"></ul>
+  <p id="mkSegEmpty" class="muted small">Abhi koi customer nahi — segment tab banega jab customers add honge.</p>
+  <h3>Marketing Campaigns</h3>
+  <ul id="mkList" class="list"></ul>
+  <p id="mkEmpty" class="muted small">Abhi koi marketing campaign nahi.</p>
+</section>
+
+<!-- ============ LEADS ============ -->
+<section id="sec-leads" class="sec">
+  <h2>Leads</h2>
+  <form id="leadForm" class="form">
+    <input id="lName" placeholder="Lead ka naam *" required>
+    <input id="lContact" placeholder="Contact (phone / ID)">
+    <input id="lSource" placeholder="Source (jaise: Ad, Reel, Form)">
+    <select id="lStatus"><option value="new">New</option><option value="contacted">Contacted</option><option value="converted">Converted</option><option value="lost">Lost</option></select>
+    <input id="lNotes" placeholder="Follow-up notes">
+    <button type="submit">➕ Lead Add Karo</button>
+  </form>
+  <ul id="leadList" class="list"></ul>
+  <p id="leadEmpty" class="muted small">Abhi koi lead nahi.</p>
+</section>
+
+<!-- ============ INSIGHTS ============ -->
+<section id="sec-insights" class="sec">
+  <h2>Insights &amp; Analytics</h2>
+  <div class="cards">
+    <div class="card"><small>Total Reach</small><b id="iReach">0</b></div>
+    <div class="card"><small>Total Likes</small><b id="iLikes">0</b></div>
+    <div class="card"><small>Comments</small><b id="iComments">0</b></div>
+    <div class="card"><small>Shares</small><b id="iShares">0</b></div>
+    <div class="card"><small>Followers (recorded)</small><b id="iFollowers">0</b></div>
+    <div class="card"><small>Posts</small><b id="iPosts">0</b></div>
+    <div class="card"><small>Reels</small><b id="iReels">0</b></div>
+    <div class="card"><small>Ad Spend ₹</small><b id="iSpend">₹0</b></div>
+  </div>
+  <h3>Top Posts (reach ke hisaab se)</h3>
+  <ul id="topPosts" class="list"></ul>
+  <p id="topPostsEmpty" class="muted small">Abhi koi post nahi — performance add karte hi top posts dikhenge.</p>
+  <h3>Followers Growth (recorded accounts)</h3>
+  <ul id="followerList" class="list"></ul>
+  <p id="followerEmpty" class="muted small">Abhi koi account record nahi.</p>
+</section>
+
+<!-- ============ REPORTS ============ -->
+<section id="sec-reports" class="sec">
+  <h2>Reports</h2>
+  <h3>6-Month Revenue (₹)</h3>
+  <canvas id="chart6m" width="340" height="150"></canvas>
+  <div id="chart6mEmpty" class="muted small">Abhi koi order nahi — revenue aate hi chart banega.</div>
+  <h3>6-Month Customer Growth</h3>
+  <canvas id="chartCust6m" width="340" height="120"></canvas>
+  <div id="chartCustEmpty" class="muted small">Abhi koi customer nahi.</div>
+  <h3>Best-Selling Products</h3>
+  <ul id="bestList" class="list"></ul>
+  <p id="bestEmpty" class="muted small">Abhi koi sale nahi.</p>
+  <h3>Ad Spend vs Conversions</h3>
+  <ul id="adList" class="list"></ul>
+  <p id="adEmpty" class="muted small">Abhi koi campaign nahi.</p>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section id="sec-team" class="sec">
+  <h2>Team &amp; Tasks</h2>
+  <form id="empForm" class="form">
+    <input id="eName" placeholder="Employee ka naam *" required>
+    <select id="eRole"><option value="admin">Admin</option><option value="editor">Editor</option><option value="support">Support</option><option value="viewer">Viewer</option></select>
+    <input id="ePhone" placeholder="Phone">
+    <input id="eShift" placeholder="Shift (jaise: 10am–6pm)">
+    <button type="submit">➕ Employee Add Karo</button>
+  </form>
+  <ul id="empList" class="list"></ul>
+  <p id="empEmpty" class="muted small">Abhi koi employee nahi.</p>
+  <h3>Tasks</h3>
+  <form id="taskForm" class="form">
+    <input id="tTitle" placeholder="Task kya hai? *" required>
+    <input id="tWho" placeholder="Kisko assign? (naam)">
+    <input id="tDue" type="date">
+    <select id="tStatus"><option value="todo">To Do</option><option value="doing">Doing</option><option value="done">Done</option></select>
+    <button type="submit">➕ Task Add Karo</button>
+  </form>
+  <ul id="taskList" class="list"></ul>
+  <p id="taskEmpty" class="muted small">Abhi koi task nahi.</p>
+</section>
+
+<!-- ============ AI ASSISTANT ============ -->
+<section id="sec-ai" class="sec">
+  <h2>✨ AI Assistant</h2>
+  <p class="muted">Tumhare REAL saved data se jawab deta hai — koi bahari AI key nahi chahiye.</p>
+  <div class="quick">
+    <button data-q="Is month kitni sale hui?">Is month kitni sale hui?</button>
+    <button data-q="Kitne pending orders hain?">Pending orders?</button>
+    <button data-q="Sabse zyada bikne wala product kaun sa hai?">Best product?</button>
+    <button data-q="Kitne customers hain?">Customers kitne?</button>
+    <button data-q="Kitne unread messages hain?">Unread messages?</button>
+  </div>
+  <form id="aiForm" class="form">
+    <input id="aiQ" placeholder="Sawal puchho... (jaise: is month kitni sale hui?) *" required>
+    <button type="submit">Puchho</button>
+  </form>
+  <div id="aiAnswer" class="answer hidden"></div>
+  <h3>Reply / Copy Generator</h3>
+  <form id="genForm" class="form">
+    <select id="gKind"><option value="reply">Customer Reply</option><option value="ad">Ad Copy</option><option value="caption">Caption + Hashtags</option><option value="idea">Content Idea</option></select>
+    <input id="gTopic" placeholder="Kis cheez ke liye? (jaise: Saree, price 1499) *" required>
+    <button type="submit">✍️ Likho</button>
+  </form>
+  <div id="genAnswer" class="answer hidden"></div>
+</section>
+
+<!-- ============ ACCOUNTS ============ -->
+<section id="sec-accounts" class="sec">
+  <h2>Accounts</h2>
+  <p class="note">⚠️ Ye sirf tumhare accounts ka RECORD hai. Asal Facebook / Instagram / WhatsApp se live connect aur sync ke liye Meta connection chahiye — app khud se connect nahi kar sakta.</p>
+  <form id="accForm" class="form">
+    <select id="acPlatform"><option value="facebook">Facebook Page</option><option value="instagram">Instagram (Professional)</option><option value="whatsapp">WhatsApp Business</option></select>
+    <input id="acName" placeholder="Page / Account ka naam *" required>
+    <input id="acHandle" placeholder="@handle / number">
+    <input id="acFollowers" type="number" min="0" placeholder="Followers">
+    <button type="submit">➕ Account Record Karo</button>
+  </form>
+  <ul id="accList" class="list"></ul>
+  <p id="accEmpty" class="muted small">Abhi koi account record nahi.</p>
+</section>
+
+<!-- ============ NOTIFICATIONS ============ -->
+<section id="sec-notifications" class="sec">
+  <h2>Notifications</h2>
+  <form id="notifForm" class="form">
+    <input id="nTitle" placeholder="Notification title *" required>
+    <input id="nBody" placeholder="Details">
+    <button type="submit">➕ Notification Add Karo</button>
+  </form>
+  <button id="markReadBtn" class="secondary">Sab ko Read mark karo</button>
+  <ul id="notifList" class="list"></ul>
+  <p id="notifEmpty" class="muted small">Abhi koi notification nahi.</p>
+  <h3>Preferences</h3>
+  <label class="check"><input type="checkbox" id="prefMsg" checked> New message alert</label>
+  <label class="check"><input type="checkbox" id="prefComment" checked> New comment alert</label>
+  <label class="check"><input type="checkbox" id="prefOrder" checked> New order alert</label>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="sec-settings" class="sec">
+  <h2>Business Settings</h2>
+  <form id="setForm" class="form">
+    <input id="sName" placeholder="Business ka naam">
+    <input id="sPhone" placeholder="Phone">
+    <input id="sEmail" placeholder="Email">
+    <input id="sAddress" placeholder="Address / Shop location">
+    <button type="submit">💾 Settings Save Karo</button>
+  </form>
+  <p class="note">Business ka naam upar header me dikhega. Settings bhi Supabase me save hoti hain.</p>
+  <p class="muted small">SUPER SATYA — public version. Data Supabase (shared) me save hota hai. Asal Meta posting, live inbox sync aur real ads ke liye Meta connection alag se chahiye.</p>
+</section>
+</main>
+</div>
+</body>
+</html>
