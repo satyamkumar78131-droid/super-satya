@@ -8,8 +8,8 @@
 //   anon public  → SUPABASE_ANON_KEY
 // (anon key public hoti hai — yehi ireel app me bhi use hoti hai.)
 // ============================================================
-const SUPABASE_URL = "PASTE_YOUR_SUPABASE_URL_HERE";
-const SUPABASE_ANON_KEY = "PASTE_YOUR_ANON_KEY_HERE";
+const SUPABASE_URL = "https://lgtvmilclydqnqlaivlx.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxndHZtaWxjbHlkcW5xbGFpdmx4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDk3MzgsImV4cCI6MjExMTM4NTczOH0.D111tb8zRSkDlz6EqenJE5sfw79xnotKJrC84IVq6bc";
 
 const CONFIGURED = SUPABASE_URL.indexOf("PASTE_YOUR") !== 0 && SUPABASE_ANON_KEY.indexOf("PASTE_YOUR") !== 0;
 let sb = null;
